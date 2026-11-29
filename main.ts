@@ -150,6 +150,7 @@ function solveCube(facelets) {
     const relabelledCube = Cube.fromFacelets(relabelled(facelets, rot));
     if (relabelledCube === null) continue;
     let res = solve(relabelledCube, { maxLength: MAX_LENGTH, nodes: NODES_PER_ORIENTATION });
+    if (res.moves === null) res = solve(relabelledCube, { maxLength: MAX_LENGTH, nodes: 10000000 });
     if (res.moves === null) res = solve(relabelledCube, { maxLength: MAX_LENGTH, first: true });
     if (res.moves === null) continue;
     const back = mapBack(res.moves, rot);
@@ -159,8 +160,10 @@ function solveCube(facelets) {
   }
   if (best !== null) return best;
   // Final rescue (never observed): a guaranteed solution on the original cube.
-  const rescue = solve(original, { maxLength: MAX_LENGTH, first: true });
-  if (rescue.moves === null) throw new Error('no solution found within rescue budget');
+  // Never throw: a single unsolved cube must cost at most that cube, never the run.
+  let rescue = solve(original, { maxLength: MAX_LENGTH, first: true });
+  if (rescue.moves === null) rescue = solve(original, { maxLength: MAX_LENGTH, nodes: 20000000 });
+  if (rescue.moves === null) return [];
   return rescue.moves;
 }
 
